@@ -67,8 +67,8 @@ camera.position.set(0, 7.5, 12);
 // WebGL Renderer
 const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.5 : 2));
-renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1 : 2));
+renderer.shadowMap.enabled = !IS_MOBILE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
@@ -98,11 +98,14 @@ scene.add(ambientLight);
 
 // Ceiling Downlights
 const ceilingLights = [];
-const ceilingLightPositions = [
-    [-12, 16.5, -6], [0, 16.5, -6], [12, 16.5, -6],
-    [-12, 16.5, 6],  [0, 16.5, 6],  [12, 16.5, 6],
-    [-12, 16.5, 18], [0, 16.5, 18], [12, 16.5, 18]
-];
+const ceilingLightPositions = IS_MOBILE
+    ? [[-10, 16.5, 0], [10, 16.5, 0], [-10, 16.5, 16], [10, 16.5, 16]]
+    : [
+        [-12, 16.5, -6], [0, 16.5, -6], [12, 16.5, -6],
+        [-12, 16.5, 6],  [0, 16.5, 6],  [12, 16.5, 6],
+        [-12, 16.5, 18], [0, 16.5, 18], [12, 16.5, 18]
+    ];
+const LIGHT_SCALE = IS_MOBILE ? 9 / 4 : 1;
 
 ceilingLightPositions.forEach(([x, y, z]) => {
     const pLight = new THREE.PointLight(0xffdfb0, 18, 28, 1.6);
@@ -140,11 +143,11 @@ function applyLightMode(mode) {
         btn.textContent = 'Đèn rạp: Tắt';
     } else if (mode === 1) {
         ambientLight.intensity = 0.85;
-        ceilingLights.forEach(l => (l.intensity = 16));
+        ceilingLights.forEach(l => (l.intensity = 16 * LIGHT_SCALE));
         btn.textContent = 'Đèn rạp: Mờ';
     } else {
         ambientLight.intensity = 2.2;
-        ceilingLights.forEach(l => (l.intensity = 65));
+        ceilingLights.forEach(l => (l.intensity = 65 * LIGHT_SCALE));
         btn.textContent = 'Đèn rạp: Sáng';
     }
 }
@@ -511,8 +514,20 @@ const darkMetalMat = new THREE.MeshStandardMaterial({
     metalness: 0.6
 });
 
+const seatPartTmp = new THREE.Object3D();
+function seatPartGeometry(geo, x, y, z, rotX, parentMatrix) {
+    seatPartTmp.position.set(x, y, z);
+    seatPartTmp.rotation.set(rotX, 0, 0);
+    seatPartTmp.updateMatrix();
+    const m = parentMatrix
+        ? new THREE.Matrix4().multiplyMatrices(parentMatrix, seatPartTmp.matrix)
+        : seatPartTmp.matrix;
+    return geo.clone().applyMatrix4(m);
+}
+
 function build500Seats() {
     const allSeatsGroup = new THREE.Group();
+    const metalGeometries = [];
 
     ROWS.forEach((rowChar, rIdx) => {
         const y = getRowElevation(rIdx);
@@ -538,36 +553,24 @@ function build500Seats() {
             else if (c >= 20) yaw = 0.1;
             seatGroup.rotation.y = yaw;
 
-            const pedestal = new THREE.Mesh(basePedestalGeo, darkMetalMat);
-            pedestal.position.set(0, 0.19, 0);
-            seatGroup.add(pedestal);
+            seatGroup.updateMatrix();
+            metalGeometries.push(
+                seatPartGeometry(basePedestalGeo, 0, 0.19, 0, 0, seatGroup.matrix),
+                seatPartGeometry(armrestGeo, -0.48, 0.64, 0.06, 0, seatGroup.matrix),
+                seatPartGeometry(armrestGeo, 0.48, 0.64, 0.06, 0, seatGroup.matrix)
+            );
 
-            const cushion = new THREE.Mesh(cushionGeo, fabricMat);
-            cushion.position.set(0, 0.42, 0.04);
-            seatGroup.add(cushion);
-
-            const backrest = new THREE.Mesh(backrestGeo, fabricMat);
-            backrest.position.set(0, 0.92, 0.36);
-            backrest.rotation.x = 0.14;
-            seatGroup.add(backrest);
-
-            const headrest = new THREE.Mesh(headrestGeo, fabricMat);
-            headrest.position.set(0, 1.42, 0.42);
-            headrest.rotation.x = 0.14;
-            seatGroup.add(headrest);
-
-            const armL = new THREE.Mesh(armrestGeo, darkMetalMat);
-            armL.position.set(-0.48, 0.64, 0.06);
-            seatGroup.add(armL);
-
-            const armR = new THREE.Mesh(armrestGeo, darkMetalMat);
-            armR.position.set(0.48, 0.64, 0.06);
-            seatGroup.add(armR);
-
-            [cushion, backrest, headrest].forEach(mesh => {
-                mesh.userData.seatId = seatId;
-                interactiveMeshes.push(mesh);
-            });
+            const fabricMesh = new THREE.Mesh(
+                window.mergeGeometries([
+                    seatPartGeometry(cushionGeo, 0, 0.42, 0.04, 0),
+                    seatPartGeometry(backrestGeo, 0, 0.92, 0.36, 0.14),
+                    seatPartGeometry(headrestGeo, 0, 1.42, 0.42, 0.14)
+                ]),
+                fabricMat
+            );
+            fabricMesh.userData.seatId = seatId;
+            seatGroup.add(fabricMesh);
+            interactiveMeshes.push(fabricMesh);
 
             allSeatsGroup.add(seatGroup);
 
@@ -591,6 +594,7 @@ function build500Seats() {
         }
     });
 
+    allSeatsGroup.add(new THREE.Mesh(window.mergeGeometries(metalGeometries), darkMetalMat));
     scene.add(allSeatsGroup);
 }
 
@@ -2294,16 +2298,38 @@ window.addEventListener('resize', () => {
 
 let lastTime = performance.now();
 let lastAmbilightSample = 0;
+let lastDemoRender = 0;
+let adaptivePixelRatio = Math.min(window.devicePixelRatio, IS_MOBILE ? 1 : 2);
+let perfFrames = 0;
+let perfWindowStart = performance.now();
+
+function adaptResolution(now) {
+    if (!IS_MOBILE) return;
+    perfFrames++;
+    if (now - perfWindowStart < 2000) return;
+    const fps = (perfFrames * 1000) / (now - perfWindowStart);
+    perfFrames = 0;
+    perfWindowStart = now;
+    if (fps < 35 && adaptivePixelRatio > 0.55) {
+        adaptivePixelRatio = Math.max(0.55, adaptivePixelRatio - 0.15);
+        renderer.setPixelRatio(adaptivePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+}
 
 function animate(now) {
     requestAnimationFrame(animate);
 
+    adaptResolution(now);
     const delta = Math.min((now - lastTime) / 1000, 0.1);
     lastTime = now;
 
     // 1. Procedural Demo / Ambilight
     if (activeMediaMode === 'canvas') {
-        renderDemoCanvas(now);
+        if (!IS_MOBILE || now - lastDemoRender > 66) {
+            renderDemoCanvas(now);
+            lastDemoRender = now;
+        }
     } else if (activeMediaMode === 'video' && now - lastAmbilightSample > 120) {
         sampleVideoAmbilight();
         lastAmbilightSample = now;

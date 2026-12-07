@@ -909,6 +909,21 @@ body.mobile .mobile-controls {
     display: block;
 }
 
+body.mobile .glass-panel,
+body.mobile .mobile-joystick {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+body.mobile .glass-panel {
+    background: rgba(12, 14, 22, 0.92);
+    box-shadow: none;
+}
+
+body.mobile .btn-primary {
+    box-shadow: none;
+}
+
 body.mobile .controls-help,
 body.mobile .interaction-hud,
 body.mobile #seat-tooltip {
