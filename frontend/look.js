@@ -2,46 +2,42 @@
     const HEX = /^#[0-9a-fA-F]{6}$/;
 
     const SHIRT_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#f8fafc', '#111827', '#84cc16', '#a16207'];
-    const PANTS_COLORS = ['#1e293b', '#111827', '#374151', '#1d4ed8', '#7c2d12', '#166534', '#f8fafc', '#be123c', '#a16207'];
-    const SHOE_COLORS = ['#f8fafc', '#111827', '#ef4444', '#3b82f6', '#f59e0b', '#10b981', '#ec4899'];
-    const HAIR_COLORS = ['#0f172a', '#451a03', '#92400e', '#fbbf24', '#e5e7eb', '#ef4444', '#8b5cf6', '#06b6d4'];
-    const SKIN_COLORS = ['#ffdfc4', '#f5cba7', '#e0ac69', '#c68642', '#8d5524', '#5c3a21'];
+
+    // Bộ đồ lấy từ gói Blocky Characters của Kenney (CC0).
+    const OUTFITS = [
+        ['a', 'Thợ thủ công'], ['b', 'Áo khoác đỏ'], ['c', 'Áo phông xanh'], ['d', 'Hình nhân vàng'],
+        ['e', 'Áo tím'], ['f', 'Áo thun ngọc'], ['g', 'Robot đỏ'], ['h', 'Robot tím'],
+        ['i', 'Ông lão'], ['j', 'Cảnh sát'], ['k', 'Tiều phu'], ['l', 'Zombie'],
+        ['m', 'Thợ săn'], ['n', 'Kimono'], ['o', 'Chằn xanh'], ['p', 'Hải tặc'],
+        ['q', 'Vest đen'], ['r', 'Ninja']
+    ];
+    const SKIN_OPTIONS = OUTFITS.map(([id, label]) => ({
+        id,
+        label,
+        img: 'assets/kenney-blocky/previews/character-' + id + '.png'
+    }));
+    const DEFAULT_SKINS = ['b', 'k', 'a', 'm', 'f', 'j', 'e', 'n'];
+    const DEFAULT_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
 
     const TABS = [
         {
-            id: 'top', label: '👕 Áo', groups: [
-                {
-                    type: 'choice', key: 'top', label: 'Kiểu áo', options: [
-                        { id: 'tee', emoji: '👕', label: 'Áo thun' },
-                        { id: 'hoodie', emoji: '🧥', label: 'Áo hoodie' },
-                        { id: 'suit', emoji: '🤵', label: 'Vest & cà vạt' },
-                        { id: 'jersey', emoji: '⚽', label: 'Áo đấu' },
-                        { id: 'tank', emoji: '🎽', label: 'Áo ba lỗ' },
-                        { id: 'aodai', emoji: '👘', label: 'Áo dài' }
-                    ]
-                },
-                { type: 'color', key: 'color', label: 'Màu áo', colors: SHIRT_COLORS }
+            id: 'outfit', label: '🧍 Bộ đồ', groups: [
+                { type: 'outfit', label: 'Chọn nguyên bộ (18 kiểu)', options: SKIN_OPTIONS },
+                { type: 'color', key: 'color', label: 'Màu chủ đạo (mũ, bóng bay, tên)', colors: SHIRT_COLORS }
             ]
         },
         {
-            id: 'bottom', label: '👖 Quần & Giày', groups: [
-                {
-                    type: 'choice', key: 'pants', label: 'Kiểu quần', options: [
-                        { id: 'long', emoji: '👖', label: 'Quần dài' },
-                        { id: 'shorts', emoji: '🩳', label: 'Quần short' },
-                        { id: 'skirt', emoji: '👗', label: 'Váy' }
-                    ]
-                },
-                { type: 'color', key: 'pantsColor', label: 'Màu quần / váy', colors: PANTS_COLORS },
-                { type: 'color', key: 'shoes', label: 'Màu giày', colors: SHOE_COLORS }
+            id: 'mix', label: '🧩 Phối đồ', groups: [
+                { type: 'choice', key: 'headSkin', label: 'Đầu & khuôn mặt', options: SKIN_OPTIONS },
+                { type: 'choice', key: 'bodySkin', label: 'Áo & tay áo', options: SKIN_OPTIONS },
+                { type: 'choice', key: 'legSkin', label: 'Quần & giày', options: SKIN_OPTIONS }
             ]
         },
         {
-            id: 'head', label: '🎩 Mũ & Tóc', groups: [
+            id: 'head', label: '🎩 Mũ', groups: [
                 {
-                    type: 'choice', key: 'hat', label: 'Mũ / Tóc', options: [
-                        { id: 'hair', emoji: '💇', label: 'Tóc' },
-                        { id: 'none', emoji: '🥚', label: 'Đầu trần' },
+                    type: 'choice', key: 'hat', label: 'Mũ / Phụ kiện đầu', options: [
+                        { id: 'none', emoji: '🙂', label: 'Không đội' },
                         { id: 'cap', emoji: '🧢', label: 'Mũ lưỡi trai' },
                         { id: 'beanie', emoji: '🧶', label: 'Mũ len' },
                         { id: 'cowboy', emoji: '🤠', label: 'Mũ cao bồi' },
@@ -53,8 +49,7 @@
                         { id: 'headphones', emoji: '🎧', label: 'Tai nghe' },
                         { id: 'santa', emoji: '🎅', label: 'Mũ Noel' }
                     ]
-                },
-                { type: 'color', key: 'hairColor', label: 'Màu tóc', colors: HAIR_COLORS }
+                }
             ]
         },
         {
@@ -99,28 +94,29 @@
                     ]
                 }
             ]
-        },
-        {
-            id: 'skin', label: '🙂 Màu da', groups: [
-                { type: 'color', key: 'skin', label: 'Màu da', colors: SKIN_COLORS }
-            ]
         }
     ];
 
+    // top / pants / skin / hairColor only matter for the fallback procedural avatar.
     const DEFAULT_LOOK = {
-        top: 'tee', pants: 'long', hat: 'hair', face: '3d', hand: 'none', back: 'none',
-        skin: SKIN_COLORS[0], pantsColor: PANTS_COLORS[0], shoes: SHOE_COLORS[0], hairColor: HAIR_COLORS[0]
+        top: 'tee', pants: 'long', hat: 'none', face: '3d', hand: 'none', back: 'none',
+        skin: '#ffdfc4', pantsColor: '#1e293b', shoes: '#f8fafc', hairColor: '#0f172a'
     };
 
-    const CHOICE_KEYS = ['top', 'pants', 'hat', 'face', 'hand', 'back'];
-    const COLOR_KEYS = ['skin', 'pantsColor', 'shoes', 'hairColor'];
+    const CHOICE_KEYS = ['hat', 'face', 'hand', 'back', 'headSkin', 'bodySkin', 'legSkin'];
 
     const IDS = {};
-    const COLORS = { color: SHIRT_COLORS };
     TABS.forEach(tab => tab.groups.forEach(g => {
         if (g.type === 'choice') IDS[g.key] = new Set(g.options.map(o => o.id));
-        else COLORS[g.key] = g.colors;
     }));
+
+    function defaultSkin(color) {
+        const i = DEFAULT_COLORS.indexOf(String(color).toLowerCase());
+        if (i >= 0) return DEFAULT_SKINS[i];
+        let sum = 0;
+        for (const ch of String(color)) sum += ch.charCodeAt(0);
+        return OUTFITS[sum % OUTFITS.length][0];
+    }
 
     function normalizeLook(look) {
         const out = Object.assign({}, DEFAULT_LOOK);
@@ -128,10 +124,14 @@
             CHOICE_KEYS.forEach(k => {
                 if (typeof look[k] === 'string' && IDS[k].has(look[k])) out[k] = look[k];
             });
-            COLOR_KEYS.forEach(k => {
-                if (typeof look[k] === 'string' && HEX.test(look[k])) out[k] = look[k].toLowerCase();
-            });
         }
+        return out;
+    }
+
+    function fillSkins(look, color) {
+        const def = defaultSkin(color);
+        const out = Object.assign({}, look);
+        ['headSkin', 'bodySkin', 'legSkin'].forEach(k => { if (!out[k]) out[k] = def; });
         return out;
     }
 
@@ -142,7 +142,6 @@
     function randomAppearance() {
         const look = {};
         CHOICE_KEYS.forEach(k => { look[k] = pick(Array.from(IDS[k])); });
-        COLOR_KEYS.forEach(k => { look[k] = pick(COLORS[k]); });
         return { color: pick(SHIRT_COLORS), look: normalizeLook(look) };
     }
 
@@ -181,18 +180,23 @@
     function ensureSlots(avatar) {
         if (avatar.slots) return avatar.slots;
         const T = window.THREE;
+        const anchors = avatar.anchors || {
+            head: avatar.headGroup,
+            torso: avatar.torsoGroup,
+            hand: avatar.rightArmGroup
+        };
         const make = parent => {
             const g = new T.Group();
             parent.add(g);
             return g;
         };
         avatar.slots = {
-            top: make(avatar.torsoGroup),
-            bottom: make(avatar.torsoGroup),
-            back: make(avatar.torsoGroup),
-            hat: make(avatar.headGroup),
-            face: make(avatar.headGroup),
-            hand: make(avatar.rightArmGroup)
+            top: make(anchors.torso),
+            bottom: make(anchors.torso),
+            back: make(anchors.torso),
+            hat: make(anchors.head),
+            face: make(anchors.head),
+            hand: make(anchors.hand)
         };
         return avatar.slots;
     }
@@ -386,35 +390,41 @@
         const slots = ensureSlots(avatar);
         Object.keys(slots).forEach(k => clearSlot(slots[k]));
 
-        avatar.skinMat.color.set(look.skin);
-        avatar.pantsMat.color.set(look.pantsColor);
-        avatar.shoeMat.color.set(look.shoes);
-        avatar.hairMat.color.set(look.hairColor);
+        if (avatar.kenney) {
+            avatar.applySkins(look);
+        } else {
+            avatar.skinMat.color.set(look.skin);
+            avatar.pantsMat.color.set(look.pantsColor);
+            avatar.shoeMat.color.set(look.shoes);
+            avatar.hairMat.color.set(look.hairColor);
 
-        const armMat = look.top === 'tank' ? avatar.skinMat : avatar.shirtMat;
-        avatar.leftArmMesh.material = armMat;
-        avatar.rightArmMesh.material = armMat;
+            const armMat = look.top === 'tank' ? avatar.skinMat : avatar.shirtMat;
+            avatar.leftArmMesh.material = armMat;
+            avatar.rightArmMesh.material = armMat;
 
-        const legs = [[avatar.leftLegMesh, avatar.leftLegSkin], [avatar.rightLegMesh, avatar.rightLegSkin]];
-        legs.forEach(([leg, skin]) => {
-            if (look.pants === 'long') {
-                leg.scale.y = 1;
-                leg.position.y = -0.28;
-                leg.material = avatar.pantsMat;
-                skin.visible = false;
-            } else {
-                leg.scale.y = 0.5;
-                leg.position.y = -0.135;
-                leg.material = look.pants === 'shorts' ? avatar.pantsMat : avatar.skinMat;
-                skin.visible = true;
-            }
-        });
+            const legs = [[avatar.leftLegMesh, avatar.leftLegSkin], [avatar.rightLegMesh, avatar.rightLegSkin]];
+            legs.forEach(([leg, skin]) => {
+                if (look.pants === 'long') {
+                    leg.scale.y = 1;
+                    leg.position.y = -0.28;
+                    leg.material = avatar.pantsMat;
+                    skin.visible = false;
+                } else {
+                    leg.scale.y = 0.5;
+                    leg.position.y = -0.135;
+                    leg.material = look.pants === 'shorts' ? avatar.pantsMat : avatar.skinMat;
+                    skin.visible = true;
+                }
+            });
 
-        const coveringHats = ['none', 'cap', 'beanie', 'cowboy', 'tophat', 'nonla', 'santa'];
-        avatar.capMesh.visible = !coveringHats.includes(look.hat);
+            const coveringHats = ['cap', 'beanie', 'cowboy', 'tophat', 'nonla', 'santa'];
+            avatar.capMesh.visible = !coveringHats.includes(look.hat);
+        }
 
-        buildTop(avatar, slots.top, look.top);
-        buildBottom(avatar, slots.bottom, look.pants);
+        if (!avatar.kenney) {
+            buildTop(avatar, slots.top, look.top);
+            buildBottom(avatar, slots.bottom, look.pants);
+        }
         buildHat(avatar, slots.hat, look.hat, look);
         buildFace(slots.face, look.face);
         buildHand(avatar, slots.hand, look.hand);
@@ -424,6 +434,8 @@
     window.AvatarLook = {
         TABS,
         DEFAULT_LOOK,
+        defaultSkin,
+        fillSkins,
         normalizeLook,
         randomAppearance,
         applyLook

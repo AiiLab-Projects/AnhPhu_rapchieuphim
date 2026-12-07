@@ -96,8 +96,8 @@ function getCurrentVideoState() {
 }
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
-const LOOK_ID_KEYS = ['top', 'pants', 'hat', 'face', 'hand', 'back'];
-const LOOK_COLOR_KEYS = ['skin', 'pantsColor', 'shoes', 'hairColor'];
+const LOOK_ID_KEYS = ['hat', 'face', 'hand', 'back', 'headSkin', 'bodySkin', 'legSkin'];
+const LOOK_COLOR_KEYS = [];
 
 function sanitizeLook(look) {
     const clean = {};

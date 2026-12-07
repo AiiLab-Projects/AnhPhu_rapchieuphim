@@ -863,6 +863,27 @@ body, html {
     font-size: 1.15rem;
 }
 
+.look-choices.with-img {
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+}
+
+.look-choices.with-img .look-chip {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    text-align: center;
+}
+
+.look-chip-img {
+    width: 56px;
+    height: 56px;
+    image-rendering: pixelated;
+}
+
+.look-choices.with-img .look-chip-label {
+    font-size: 0.7rem;
+}
+
 .look-swatches {
     display: flex;
     flex-wrap: wrap;
