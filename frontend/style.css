@@ -910,7 +910,7 @@ body.mobile .mobile-controls {
 }
 
 body.mobile .controls-help,
-body.mobile #btn-toggle-ui,
+body.mobile .interaction-hud,
 body.mobile #seat-tooltip {
     display: none !important;
 }
@@ -1055,26 +1055,19 @@ body.mobile #volume-bar {
     display: none;
 }
 
-body.mobile .interaction-hud {
-    bottom: calc(110px + env(safe-area-inset-bottom));
-    max-width: 92vw;
-    font-size: 0.8rem;
-}
-
-body.mobile .key-badge {
-    display: none;
-}
-
-body.mobile .interaction-btn {
-    min-height: 36px;
-    padding: 6px 14px;
-    font-size: 0.8rem;
-}
-
 body.mobile .floating-restore {
     bottom: auto;
-    top: calc(64px + env(safe-area-inset-top));
+    top: calc(8px + env(safe-area-inset-top));
     right: calc(8px + env(safe-area-inset-right));
+    padding: 6px 10px;
+    font-size: 0.72rem;
+    opacity: 0.7;
+}
+
+body.mobile.ui-hidden .mobile-controls,
+body.mobile.ui-hidden .floating-side-toggle,
+body.mobile.ui-hidden .floating-chat-toggle {
+    display: none !important;
 }
 
 body.mobile .modal-backdrop {
@@ -1192,8 +1185,5 @@ body.mobile.media-open .mobile-controls {
     body.mobile .side-panel {
         left: 8px;
         right: auto;
-    }
-    body.mobile .interaction-hud {
-        bottom: calc(16px + env(safe-area-inset-bottom));
     }
 }

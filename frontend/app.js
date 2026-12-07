@@ -1997,8 +1997,20 @@ function initUI() {
         const isHidden = topBar.classList.contains('hidden');
         const show = typeof forceShow === 'boolean' ? forceShow : isHidden;
         topBar.classList.toggle('hidden', !show);
-        sidePanel.classList.toggle('hidden', !show);
-        chatWidget.classList.toggle('hidden', !show);
+        if (IS_MOBILE) {
+            document.body.classList.toggle('ui-hidden', !show);
+            if (!show) {
+                sidePanel.classList.add('hidden');
+                chatWidget.classList.add('hidden');
+                btnExpandSide.classList.remove('hidden');
+                btnExpandChat.classList.remove('hidden');
+                bottomBar.classList.remove('media-open');
+                document.body.classList.remove('media-open');
+            }
+        } else {
+            sidePanel.classList.toggle('hidden', !show);
+            chatWidget.classList.toggle('hidden', !show);
+        }
         bottomBar.classList.toggle('hidden', !show);
         btnRestore.classList.toggle('hidden', show);
     }
@@ -2182,6 +2194,8 @@ function initUI() {
             setMediaPanel(!bottomBar.classList.contains('media-open'));
         });
         document.getElementById('btn-close-media').addEventListener('click', () => setMediaPanel(false));
+
+        btnRestore.textContent = 'Hiện UI';
 
         sidePanel.classList.add('hidden');
         chatWidget.classList.add('hidden');
