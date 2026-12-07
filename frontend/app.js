@@ -13,6 +13,11 @@ const SCREEN_WIDTH = 34.0;
 const SCREEN_HEIGHT = 14.8;
 const SCREEN_POS = new THREE.Vector3(0, 10.4, -18.6);
 const DEFAULT_CAMERA_FOV = 55;
+const IS_MOBILE = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 900;
+function getBaseFov() {
+    return window.innerWidth / window.innerHeight < 1 ? 72 : DEFAULT_CAMERA_FOV;
+}
+document.body.classList.toggle('mobile', IS_MOBILE);
 const DEFAULT_MAX_POLAR_ANGLE = Math.PI / 2 - 0.04;
 const SEAT_CAMERA_LOOK_DISTANCE = 20;
 
@@ -52,7 +57,7 @@ scene.fog = new THREE.FogExp2(0x050508, 0.007);
 const cssScene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(
-    DEFAULT_CAMERA_FOV,
+    getBaseFov(),
     window.innerWidth / window.innerHeight,
     0.1,
     160
@@ -60,9 +65,9 @@ const camera = new THREE.PerspectiveCamera(
 camera.position.set(0, 7.5, 12);
 
 // WebGL Renderer
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1131,7 +1136,7 @@ function lockSeatCamera(seat) {
     });
     camera.fov = THREE.MathUtils.clamp(
         THREE.MathUtils.radToDeg(2 * Math.atan(requiredHalfFovTangent * 1.08)),
-        DEFAULT_CAMERA_FOV,
+        getBaseFov(),
         100
     );
     camera.updateProjectionMatrix();
@@ -1201,7 +1206,7 @@ function standUpLocalPlayer() {
     controls.maxPolarAngle = DEFAULT_MAX_POLAR_ANGLE;
     controls.minDistance = 0.6;
     controls.maxDistance = 6.8;
-    camera.fov = DEFAULT_CAMERA_FOV;
+    camera.fov = getBaseFov();
     camera.updateProjectionMatrix();
     lastFollowPos = null;
 
@@ -1275,6 +1280,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
 });
 
 renderer.domElement.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
     pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
 
@@ -2079,6 +2085,20 @@ function initUI() {
         if (e.target === seatmapModal) seatmapModal.classList.add('hidden');
     });
 
+    function interactWithSeat() {
+        if (currentSeatId) {
+            standUpLocalPlayer();
+        } else {
+            const targetSeat = targetSeatId ? seatsData.get(targetSeatId) : null;
+            if (targetSeat) {
+                const dist = localAvatar.group.position.distanceTo(targetSeat.sitPosition);
+                if (dist < 1.4) {
+                    sitDownLocalPlayer(targetSeat.id);
+                }
+            }
+        }
+    }
+
     // Keyboard Controls
     const keysPressed = {};
     window.addEventListener('keydown', e => {
@@ -2087,17 +2107,7 @@ function initUI() {
         keysPressed[e.code] = true;
 
         if (e.code === 'KeyE') {
-            if (currentSeatId) {
-                standUpLocalPlayer();
-            } else {
-                const targetSeat = targetSeatId ? seatsData.get(targetSeatId) : null;
-                if (targetSeat) {
-                    const dist = localAvatar.group.position.distanceTo(targetSeat.sitPosition);
-                    if (dist < 1.4) {
-                        sitDownLocalPlayer(targetSeat.id);
-                    }
-                }
-            }
+            interactWithSeat();
         } else if (e.code === 'KeyV') {
             toggleCameraMode();
         } else if (e.code === 'KeyH') {
@@ -2112,6 +2122,76 @@ function initUI() {
     });
 
     window.__keysPressed = keysPressed;
+
+    if (IS_MOBILE) initMobileControls();
+
+    function initMobileControls() {
+        const joystick = document.getElementById('mobile-joystick');
+        const knob = document.getElementById('mobile-joystick-knob');
+        const RADIUS = 46;
+        let activePointer = null;
+
+        function setKeys(dx, dy) {
+            const dead = 0.28;
+            keysPressed['KeyW'] = dy < -dead;
+            keysPressed['KeyS'] = dy > dead;
+            keysPressed['KeyA'] = dx < -dead;
+            keysPressed['KeyD'] = dx > dead;
+        }
+
+        function update(e) {
+            const rect = joystick.getBoundingClientRect();
+            let dx = e.clientX - (rect.left + rect.width / 2);
+            let dy = e.clientY - (rect.top + rect.height / 2);
+            const len = Math.hypot(dx, dy);
+            if (len > RADIUS) {
+                dx = (dx / len) * RADIUS;
+                dy = (dy / len) * RADIUS;
+            }
+            knob.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+            setKeys(dx / RADIUS, dy / RADIUS);
+        }
+
+        function release(e) {
+            if (e.pointerId !== activePointer) return;
+            activePointer = null;
+            knob.style.transform = 'translate(0, 0)';
+            setKeys(0, 0);
+        }
+
+        joystick.addEventListener('pointerdown', e => {
+            if (activePointer !== null) return;
+            activePointer = e.pointerId;
+            joystick.setPointerCapture(e.pointerId);
+            e.preventDefault();
+            update(e);
+        });
+        joystick.addEventListener('pointermove', e => {
+            if (e.pointerId === activePointer) update(e);
+        });
+        joystick.addEventListener('pointerup', release);
+        joystick.addEventListener('pointercancel', release);
+
+        document.getElementById('mobile-btn-sit').addEventListener('click', interactWithSeat);
+        document.getElementById('mobile-btn-camera').addEventListener('click', toggleCameraMode);
+        document.getElementById('mobile-btn-media').addEventListener('click', () => {
+            const open = bottomBar.classList.toggle('media-open');
+            document.body.classList.toggle('media-open', open);
+        });
+
+        sidePanel.classList.add('hidden');
+        chatWidget.classList.add('hidden');
+        btnExpandSide.classList.remove('hidden');
+        btnExpandChat.classList.remove('hidden');
+        btnExpandSide.addEventListener('click', () => {
+            chatWidget.classList.add('hidden');
+            btnExpandChat.classList.remove('hidden');
+        });
+        btnExpandChat.addEventListener('click', () => {
+            sidePanel.classList.add('hidden');
+            btnExpandSide.classList.remove('hidden');
+        });
+    }
 }
 
 // ==========================================
@@ -2188,6 +2268,7 @@ applyLightMode(1);
 
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
+    if (!currentSeatId) camera.fov = getBaseFov();
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
     cssRenderer.setSize(window.innerWidth, window.innerHeight);

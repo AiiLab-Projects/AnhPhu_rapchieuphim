@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Rạp Chiếu Phim 3D IMAX - Multiplayer 500 Chỗ Ngồi</title>
     <link rel="stylesheet" href="style.css" />
     <script src="config.js"></script>
@@ -214,6 +214,16 @@
     <button id="btn-restore-ui" class="btn btn-primary floating-restore hidden">
         Hiện điều khiển (H)
     </button>
+
+    <!-- Mobile touch controls -->
+    <div id="mobile-controls" class="mobile-controls">
+        <div id="mobile-joystick" class="mobile-joystick"><div id="mobile-joystick-knob" class="mobile-joystick-knob"></div></div>
+        <div class="mobile-actions">
+            <button id="mobile-btn-media" class="mobile-action-btn" type="button">🎬<span>Phim</span></button>
+            <button id="mobile-btn-camera" class="mobile-action-btn" type="button">👁<span>Góc nhìn</span></button>
+            <button id="mobile-btn-sit" class="mobile-action-btn primary" type="button">💺<span>Ngồi/Đứng</span></button>
+        </div>
+    </div>
 
     <!-- Profile / Avatar Customization Modal -->
     <div id="profile-modal" class="modal-backdrop hidden">

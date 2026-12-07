@@ -889,14 +889,288 @@ body, html {
     }
 }
 
-@media (max-width: 900px) {
-    #online-pill {
-        display: none;
+/* ==========================================
+   MOBILE / TOUCH
+   ========================================== */
+.mobile-controls {
+    display: none;
+}
+
+#webgl-container canvas {
+    touch-action: none;
+}
+
+body.mobile {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+}
+
+body.mobile .mobile-controls {
+    display: block;
+}
+
+body.mobile .controls-help,
+body.mobile #btn-toggle-ui,
+body.mobile #seat-tooltip {
+    display: none !important;
+}
+
+body.mobile .top-bar {
+    top: calc(6px + env(safe-area-inset-top));
+    left: calc(6px + env(safe-area-inset-left));
+    right: calc(6px + env(safe-area-inset-right));
+    height: auto;
+    padding: 6px 8px;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+body.mobile .top-bar::-webkit-scrollbar {
+    display: none;
+}
+
+body.mobile .brand h1,
+body.mobile .brand p,
+body.mobile #current-seat-pill,
+body.mobile .pill-btn {
+    display: none;
+}
+
+body.mobile .brand-badge {
+    font-size: 0.68rem;
+    padding: 4px 6px;
+}
+
+body.mobile .status-pills,
+body.mobile .top-actions {
+    flex-shrink: 0;
+    gap: 6px;
+}
+
+body.mobile .pill {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+}
+
+body.mobile .btn {
+    padding: 8px 10px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+}
+
+body.mobile .floating-side-toggle,
+body.mobile .floating-chat-toggle {
+    top: calc(64px + env(safe-area-inset-top));
+    padding: 8px 12px;
+}
+
+body.mobile .floating-side-toggle {
+    left: calc(8px + env(safe-area-inset-left));
+}
+
+body.mobile .floating-chat-toggle {
+    right: calc(8px + env(safe-area-inset-right));
+}
+
+body.mobile .side-panel,
+body.mobile .chat-widget {
+    top: calc(104px + env(safe-area-inset-top));
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: calc(100dvh - 230px);
+    z-index: 45;
+}
+
+body.mobile .chat-messages {
+    max-height: 22dvh;
+    min-height: 90px;
+}
+
+body.mobile .chat-input-bar input,
+body.mobile .modal-input,
+body.mobile .url-group input,
+body.mobile select {
+    font-size: 16px;
+}
+
+body.mobile .bottom-bar {
+    left: calc(8px + env(safe-area-inset-left));
+    right: calc(8px + env(safe-area-inset-right));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 12px;
+}
+
+body.mobile .bottom-bar .media-source-row {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+body.mobile .bottom-bar.media-open .media-source-row {
+    display: flex;
+}
+
+body.mobile .url-group {
+    min-width: 0;
+    flex-direction: column;
+}
+
+body.mobile .playback-row {
+    gap: 8px;
+}
+
+body.mobile .btn-control {
+    min-width: 0;
+    padding: 6px 10px;
+}
+
+body.mobile #volume-bar {
+    display: none;
+}
+
+body.mobile .interaction-hud {
+    bottom: calc(220px + env(safe-area-inset-bottom));
+    max-width: 92vw;
+    font-size: 0.8rem;
+}
+
+body.mobile .key-badge {
+    display: none;
+}
+
+body.mobile .interaction-btn {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+}
+
+body.mobile .floating-restore {
+    bottom: auto;
+    top: calc(64px + env(safe-area-inset-top));
+    right: calc(8px + env(safe-area-inset-right));
+}
+
+body.mobile .modal-backdrop {
+    padding: 8px;
+}
+
+body.mobile .modal-content {
+    padding: 12px;
+    max-height: 94dvh;
+}
+
+body.mobile .legend-inline {
+    gap: 8px 14px;
+    font-size: 0.74rem;
+}
+
+body.mobile .screen-arc {
+    width: 95%;
+    font-size: 0.62rem;
+    letter-spacing: 0.5px;
+}
+
+body.mobile.media-open .mobile-controls {
+    display: none;
+}
+
+.mobile-joystick {
+    position: fixed;
+    left: calc(22px + env(safe-area-inset-left));
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    touch-action: none;
+    z-index: 30;
+}
+
+.mobile-joystick-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    margin: -26px 0 0 -26px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.85);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+.mobile-actions {
+    position: fixed;
+    right: calc(14px + env(safe-area-inset-right));
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 30;
+}
+
+.mobile-action-btn {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(12, 14, 22, 0.7);
+    color: #fff;
+    font-size: 1.3rem;
+    line-height: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    touch-action: manipulation;
+}
+
+.mobile-action-btn span {
+    font-size: 0.56rem;
+    font-weight: 600;
+}
+
+.mobile-action-btn.primary {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.mobile-action-btn:active {
+    transform: scale(0.94);
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+    body.mobile .mobile-joystick,
+    body.mobile .mobile-actions {
+        bottom: calc(64px + env(safe-area-inset-bottom));
     }
-    .side-panel {
-        display: none;
+    body.mobile .mobile-joystick {
+        width: 104px;
+        height: 104px;
     }
-    .chat-widget {
-        display: none;
+    body.mobile .mobile-actions {
+        flex-direction: row;
+    }
+    body.mobile .side-panel,
+    body.mobile .chat-widget {
+        top: calc(60px + env(safe-area-inset-top));
+        max-height: calc(100dvh - 130px);
+        width: 320px;
+        left: auto;
+        right: 8px;
+    }
+    body.mobile .side-panel {
+        left: 8px;
+        right: auto;
+    }
+    body.mobile .interaction-hud {
+        bottom: calc(80px + env(safe-area-inset-bottom));
     }
 }
