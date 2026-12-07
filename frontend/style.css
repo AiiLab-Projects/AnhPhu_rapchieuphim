@@ -1004,6 +1004,29 @@ body.mobile .bottom-bar {
     border-radius: 12px;
 }
 
+body.mobile .bottom-bar {
+    display: none;
+}
+
+body.mobile .bottom-bar.media-open {
+    display: flex;
+    max-height: 70dvh;
+    overflow-y: auto;
+}
+
+body.mobile .youtube-notice {
+    display: none;
+}
+
+.mobile-close-media {
+    display: none;
+}
+
+body.mobile .bottom-bar.media-open .mobile-close-media {
+    display: inline-flex;
+    align-self: flex-end;
+}
+
 body.mobile .bottom-bar .media-source-row {
     display: none;
     flex-direction: column;
@@ -1033,7 +1056,7 @@ body.mobile #volume-bar {
 }
 
 body.mobile .interaction-hud {
-    bottom: calc(220px + env(safe-area-inset-bottom));
+    bottom: calc(110px + env(safe-area-inset-bottom));
     max-width: 92vw;
     font-size: 0.8rem;
 }
@@ -1081,7 +1104,7 @@ body.mobile.media-open .mobile-controls {
 .mobile-joystick {
     position: fixed;
     left: calc(22px + env(safe-area-inset-left));
-    bottom: calc(86px + env(safe-area-inset-bottom));
+    bottom: calc(24px + env(safe-area-inset-bottom));
     width: 120px;
     height: 120px;
     border-radius: 50%;
@@ -1109,7 +1132,7 @@ body.mobile.media-open .mobile-controls {
 .mobile-actions {
     position: fixed;
     right: calc(14px + env(safe-area-inset-right));
-    bottom: calc(86px + env(safe-area-inset-bottom));
+    bottom: calc(24px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -1149,7 +1172,7 @@ body.mobile.media-open .mobile-controls {
 @media (max-width: 900px) and (orientation: landscape) {
     body.mobile .mobile-joystick,
     body.mobile .mobile-actions {
-        bottom: calc(64px + env(safe-area-inset-bottom));
+        bottom: calc(16px + env(safe-area-inset-bottom));
     }
     body.mobile .mobile-joystick {
         width: 104px;
@@ -1171,6 +1194,6 @@ body.mobile.media-open .mobile-controls {
         right: auto;
     }
     body.mobile .interaction-hud {
-        bottom: calc(80px + env(safe-area-inset-bottom));
+        bottom: calc(16px + env(safe-area-inset-bottom));
     }
 }

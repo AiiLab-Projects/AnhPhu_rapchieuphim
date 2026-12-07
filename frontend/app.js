@@ -2174,10 +2174,14 @@ function initUI() {
 
         document.getElementById('mobile-btn-sit').addEventListener('click', interactWithSeat);
         document.getElementById('mobile-btn-camera').addEventListener('click', toggleCameraMode);
-        document.getElementById('mobile-btn-media').addEventListener('click', () => {
-            const open = bottomBar.classList.toggle('media-open');
+        function setMediaPanel(open) {
+            bottomBar.classList.toggle('media-open', open);
             document.body.classList.toggle('media-open', open);
+        }
+        document.getElementById('mobile-btn-media').addEventListener('click', () => {
+            setMediaPanel(!bottomBar.classList.contains('media-open'));
         });
+        document.getElementById('btn-close-media').addEventListener('click', () => setMediaPanel(false));
 
         sidePanel.classList.add('hidden');
         chatWidget.classList.add('hidden');
