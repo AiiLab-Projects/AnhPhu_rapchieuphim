@@ -601,7 +601,7 @@ function build500Seats() {
 // ==========================================
 // 7. AVATAR / CHARACTER BUILDER SYSTEM
 // ==========================================
-function createAvatar(colorHex = '#ef4444', isLocal = false) {
+function createAvatar(colorHex = '#ef4444', isLocal = false, look = null, parentScene = scene) {
     const avatarGroup = new THREE.Group();
 
     // Torso (Hoodie / Shirt)
@@ -622,6 +622,7 @@ function createAvatar(colorHex = '#ef4444', isLocal = false) {
         color: 0xf8fafc,
         roughness: 0.5
     });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
 
     // Torso group
     const torsoGroup = new THREE.Group();
@@ -642,32 +643,11 @@ function createAvatar(colorHex = '#ef4444', isLocal = false) {
     // Hair / Cap
     const capMesh = new THREE.Mesh(
         new THREE.CylinderGeometry(0.24, 0.24, 0.1, 16),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 })
+        hairMat
     );
     capMesh.position.set(0, 0.16, -0.02);
     headGroup.add(capMesh);
 
-    // 3D Cinema Glasses (Red / Cyan Lenses!)
-    const glassesFrame = new THREE.Mesh(
-        new THREE.BoxGeometry(0.36, 0.08, 0.04),
-        new THREE.MeshBasicMaterial({ color: 0x111111 })
-    );
-    glassesFrame.position.set(0, 0.03, 0.21);
-    headGroup.add(glassesFrame);
-
-    const lensLeft = new THREE.Mesh(
-        new THREE.BoxGeometry(0.12, 0.07, 0.02),
-        new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.85 })
-    );
-    lensLeft.position.set(-0.09, 0.03, 0.23);
-    headGroup.add(lensLeft);
-
-    const lensRight = new THREE.Mesh(
-        new THREE.BoxGeometry(0.12, 0.07, 0.02),
-        new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.85 })
-    );
-    lensRight.position.set(0.09, 0.03, 0.23);
-    headGroup.add(lensRight);
 
     torsoGroup.add(headGroup);
 
@@ -699,6 +679,10 @@ function createAvatar(colorHex = '#ef4444', isLocal = false) {
     const leftLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.58, 0.18), pantsMat);
     leftLegMesh.position.set(0, -0.28, 0);
     leftLegGroup.add(leftLegMesh);
+    const leftLegSkin = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.29, 0.17), skinMat);
+    leftLegSkin.position.set(0, -0.425, 0);
+    leftLegSkin.visible = false;
+    leftLegGroup.add(leftLegSkin);
     const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.26), shoeMat);
     leftShoe.position.set(0, -0.56, 0.04);
     leftLegGroup.add(leftShoe);
@@ -710,6 +694,10 @@ function createAvatar(colorHex = '#ef4444', isLocal = false) {
     const rightLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.58, 0.18), pantsMat);
     rightLegMesh.position.set(0, -0.28, 0);
     rightLegGroup.add(rightLegMesh);
+    const rightLegSkin = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.29, 0.17), skinMat);
+    rightLegSkin.position.set(0, -0.425, 0);
+    rightLegSkin.visible = false;
+    rightLegGroup.add(rightLegSkin);
     const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.26), shoeMat);
     rightShoe.position.set(0, -0.56, 0.04);
     rightLegGroup.add(rightShoe);
@@ -717,9 +705,10 @@ function createAvatar(colorHex = '#ef4444', isLocal = false) {
 
     avatarGroup.add(torsoGroup);
 
-    scene.add(avatarGroup);
+    parentScene.add(avatarGroup);
 
-    return {
+    const avatar = {
+        look: window.AvatarLook.normalizeLook(look),
         group: avatarGroup,
         torsoGroup,
         headGroup,
@@ -728,10 +717,31 @@ function createAvatar(colorHex = '#ef4444', isLocal = false) {
         leftLegGroup,
         rightLegGroup,
         shirtMat,
+        skinMat,
+        pantsMat,
+        shoeMat,
+        hairMat,
+        capMesh,
+        leftArmMesh,
+        rightArmMesh,
+        leftLegMesh,
+        rightLegMesh,
+        leftLegSkin,
+        rightLegSkin,
         walkCycle: 0,
         isSitting: false,
         updateColor(hex) {
             shirtMat.color.set(hex);
+            window.AvatarLook.applyLook(this);
+        },
+        setLook(newLook) {
+            this.look = window.AvatarLook.normalizeLook(newLook);
+            window.AvatarLook.applyLook(this);
+        },
+        setAppearance(hex, newLook) {
+            shirtMat.color.set(hex);
+            this.look = window.AvatarLook.normalizeLook(newLook);
+            window.AvatarLook.applyLook(this);
         },
         setSittingPose(sitting) {
             this.isSitting = sitting;
@@ -768,6 +778,9 @@ function createAvatar(colorHex = '#ef4444', isLocal = false) {
             }
         }
     };
+
+    window.AvatarLook.applyLook(avatar);
+    return avatar;
 }
 
 // ==========================================
@@ -862,18 +875,21 @@ function handleNetworkMessage(msg) {
                 const savedName = localStorage.getItem('cinema_avatar_name');
                 const savedColor = localStorage.getItem('cinema_avatar_color');
                 if (savedName) localPlayerData.name = savedName;
+                const savedLook = localStorage.getItem('cinema_avatar_look');
                 if (savedColor) localPlayerData.color = savedColor;
-                if (savedName || savedColor) {
+                if (savedLook) localPlayerData.look = JSON.parse(savedLook);
+                if (savedName || savedColor || savedLook) {
                     sendNetwork({
                         type: 'update_profile',
                         name: localPlayerData.name,
-                        color: localPlayerData.color
+                        color: localPlayerData.color,
+                        look: localPlayerData.look
                     });
                 }
             } catch (e) {}
 
             // Spawn local avatar
-            localAvatar = createAvatar(localPlayerData.color, true);
+            localAvatar = createAvatar(localPlayerData.color, true, localPlayerData.look);
             localAvatar.group.position.set(localPlayerData.x, localPlayerData.y, localPlayerData.z);
             localAvatar.group.rotation.y = localPlayerData.yaw;
 
@@ -949,7 +965,8 @@ function handleNetworkMessage(msg) {
             if (msg.playerId === localPlayerId) {
                 localPlayerData.name = msg.name;
                 localPlayerData.color = msg.color;
-                localAvatar.updateColor(msg.color);
+                if (msg.look) localPlayerData.look = msg.look;
+                localAvatar.setAppearance(msg.color, localPlayerData.look);
                 document.getElementById(`name-${localPlayerId}`).textContent = `${msg.name} (Bạn)`;
                 document.getElementById(`dot-${localPlayerId}`).style.background = msg.color;
             } else {
@@ -957,7 +974,8 @@ function handleNetworkMessage(msg) {
                 if (remote) {
                     remote.data.name = msg.name;
                     remote.data.color = msg.color;
-                    remote.avatar.updateColor(msg.color);
+                    if (msg.look) remote.data.look = msg.look;
+                    remote.avatar.setAppearance(msg.color, remote.data.look);
                     document.getElementById(`name-${msg.playerId}`).textContent = msg.name;
                     document.getElementById(`dot-${msg.playerId}`).style.background = msg.color;
                 }
@@ -990,7 +1008,7 @@ function handleNetworkMessage(msg) {
 function addRemotePlayer(player) {
     if (remotePlayers.has(player.id)) return;
 
-    const avatar = createAvatar(player.color, false);
+    const avatar = createAvatar(player.color, false, player.look);
     avatar.group.position.set(player.x, player.y, player.z);
     avatar.group.rotation.y = player.yaw;
 
@@ -1833,60 +1851,214 @@ document.querySelectorAll('.emote-btn').forEach(btn => {
 // Profile Modal & Color Picker
 const profileModal = document.getElementById('profile-modal');
 const profileNameInput = document.getElementById('profile-name-input');
-const colorOptionsContainer = document.getElementById('color-options-container');
+const lookTabsEl = document.getElementById('look-tabs');
+const lookPaneEl = document.getElementById('look-pane');
+const previewWrap = document.getElementById('avatar-preview-wrap');
+const { TABS: LOOK_TABS, DEFAULT_LOOK, normalizeLook, randomAppearance } = window.AvatarLook;
 
-const AVATAR_COLORS = [
-    '#ef4444', '#f97316', '#f59e0b', '#10b981',
-    '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'
-];
-let selectedColor = '#ef4444';
+let draftColor = '#ef4444';
+let draftLook = Object.assign({}, DEFAULT_LOOK);
+let activeLookTab = LOOK_TABS[0].id;
 
-AVATAR_COLORS.forEach(c => {
-    const opt = document.createElement('div');
-    opt.className = 'color-option';
-    opt.style.background = c;
-    opt.dataset.color = c;
-    if (c === selectedColor) opt.classList.add('selected');
-    opt.addEventListener('click', () => {
-        document.querySelectorAll('.color-option').forEach(el => el.classList.remove('selected'));
-        opt.classList.add('selected');
-        selectedColor = c;
+let previewRenderer = null;
+let previewScene = null;
+let previewCamera = null;
+let previewAvatar = null;
+let previewRaf = 0;
+let previewDragging = false;
+let previewLastX = 0;
+
+function initPreview() {
+    if (previewRenderer) return;
+    const w = previewWrap.clientWidth || 200;
+    const h = previewWrap.clientHeight || 260;
+
+    previewRenderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, alpha: true });
+    previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.5 : 2));
+    previewRenderer.setSize(w, h);
+    previewRenderer.domElement.style.touchAction = 'none';
+    previewWrap.appendChild(previewRenderer.domElement);
+
+    previewScene = new THREE.Scene();
+    previewScene.add(new THREE.AmbientLight(0xffffff, 1.2));
+    const key = new THREE.DirectionalLight(0xffffff, 2.4);
+    key.position.set(2, 4, 5);
+    previewScene.add(key);
+    const rim = new THREE.DirectionalLight(0x93c5fd, 1.2);
+    rim.position.set(-3, 2, -3);
+    previewScene.add(rim);
+
+    previewCamera = new THREE.PerspectiveCamera(32, w / h, 0.1, 50);
+    previewCamera.position.set(0, 1.15, 4.5);
+    previewCamera.lookAt(0, 1.0, 0);
+
+    previewAvatar = createAvatar(draftColor, false, draftLook, previewScene);
+    previewAvatar.group.rotation.y = 0.4;
+
+    const canvas = previewRenderer.domElement;
+    canvas.addEventListener('pointerdown', e => {
+        previewDragging = true;
+        previewLastX = e.clientX;
+        canvas.setPointerCapture(e.pointerId);
     });
-    colorOptionsContainer.appendChild(opt);
-});
+    canvas.addEventListener('pointermove', e => {
+        if (!previewDragging) return;
+        previewAvatar.group.rotation.y += (e.clientX - previewLastX) * 0.012;
+        previewLastX = e.clientX;
+    });
+    const endDrag = () => { previewDragging = false; };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+}
+
+function previewLoop() {
+    previewRaf = requestAnimationFrame(previewLoop);
+    if (!previewDragging) previewAvatar.group.rotation.y += 0.008;
+    previewRenderer.render(previewScene, previewCamera);
+}
+
+function startPreview() {
+    initPreview();
+    previewAvatar.setAppearance(draftColor, draftLook);
+    if (!previewRaf) previewLoop();
+}
+
+function stopPreview() {
+    if (previewRaf) cancelAnimationFrame(previewRaf);
+    previewRaf = 0;
+}
+
+function syncPreview() {
+    if (previewAvatar) previewAvatar.setAppearance(draftColor, draftLook);
+}
+
+function getDraftValue(key) {
+    return key === 'color' ? draftColor : draftLook[key];
+}
+
+function setDraftValue(key, value) {
+    if (key === 'color') draftColor = value;
+    else draftLook[key] = value;
+    syncPreview();
+    renderLookPane();
+}
+
+function renderLookTabs() {
+    lookTabsEl.innerHTML = '';
+    LOOK_TABS.forEach(tab => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'look-tab' + (tab.id === activeLookTab ? ' active' : '');
+        btn.textContent = tab.label;
+        btn.addEventListener('click', () => {
+            activeLookTab = tab.id;
+            renderLookTabs();
+            renderLookPane();
+        });
+        lookTabsEl.appendChild(btn);
+    });
+}
+
+function renderLookPane() {
+    lookPaneEl.innerHTML = '';
+    const tab = LOOK_TABS.find(t => t.id === activeLookTab);
+    tab.groups.forEach(group => {
+        const wrap = document.createElement('div');
+        wrap.className = 'look-group';
+
+        const label = document.createElement('div');
+        label.className = 'look-group-label';
+        label.textContent = group.label;
+        wrap.appendChild(label);
+
+        const current = getDraftValue(group.key);
+        if (group.type === 'choice') {
+            const grid = document.createElement('div');
+            grid.className = 'look-choices';
+            group.options.forEach(opt => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'look-chip' + (opt.id === current ? ' selected' : '');
+                chip.innerHTML = '<span class="look-chip-emoji"></span><span class="look-chip-label"></span>';
+                chip.firstChild.textContent = opt.emoji;
+                chip.lastChild.textContent = opt.label;
+                chip.addEventListener('click', () => setDraftValue(group.key, opt.id));
+                grid.appendChild(chip);
+            });
+            wrap.appendChild(grid);
+        } else {
+            const row = document.createElement('div');
+            row.className = 'look-swatches';
+            group.colors.forEach(c => {
+                const opt = document.createElement('div');
+                opt.className = 'color-option' + (c.toLowerCase() === String(current).toLowerCase() ? ' selected' : '');
+                opt.style.background = c;
+                opt.addEventListener('click', () => setDraftValue(group.key, c));
+                row.appendChild(opt);
+            });
+            wrap.appendChild(row);
+        }
+        lookPaneEl.appendChild(wrap);
+    });
+}
 
 document.getElementById('btn-profile').addEventListener('click', () => {
     profileNameInput.value = localPlayerData.name;
-    selectedColor = localPlayerData.color;
-    document.querySelectorAll('.color-option').forEach(el => {
-        el.classList.toggle('selected', el.dataset.color === selectedColor);
-    });
+    draftColor = localPlayerData.color;
+    draftLook = normalizeLook(localPlayerData.look);
     profileModal.classList.remove('hidden');
-    profileNameInput.focus();
-    profileNameInput.select();
+    renderLookTabs();
+    renderLookPane();
+    startPreview();
+    if (!IS_MOBILE) {
+        profileNameInput.focus();
+        profileNameInput.select();
+    }
 });
 
-document.getElementById('btn-close-profile').addEventListener('click', () => {
-    profileModal.classList.add('hidden');
+document.getElementById('btn-look-random').addEventListener('click', () => {
+    const r = randomAppearance();
+    draftColor = r.color;
+    draftLook = r.look;
+    syncPreview();
+    renderLookPane();
 });
+
+document.getElementById('btn-look-reset').addEventListener('click', () => {
+    draftLook = Object.assign({}, DEFAULT_LOOK);
+    syncPreview();
+    renderLookPane();
+});
+
+function closeProfileModal() {
+    profileModal.classList.add('hidden');
+    stopPreview();
+}
+
+document.getElementById('btn-close-profile').addEventListener('click', closeProfileModal);
 
 function saveProfile() {
     const newName = profileNameInput.value.trim() || 'Khán giả';
     localPlayerData.name = newName;
-    localPlayerData.color = selectedColor;
+    localPlayerData.color = draftColor;
+    localPlayerData.look = Object.assign({}, draftLook);
+
+    if (localAvatar) localAvatar.setAppearance(draftColor, draftLook);
 
     try {
         localStorage.setItem('cinema_avatar_name', newName);
-        localStorage.setItem('cinema_avatar_color', selectedColor);
+        localStorage.setItem('cinema_avatar_color', draftColor);
+        localStorage.setItem('cinema_avatar_look', JSON.stringify(draftLook));
     } catch (e) {}
 
     sendNetwork({
         type: 'update_profile',
         name: newName,
-        color: selectedColor
+        color: draftColor,
+        look: draftLook
     });
 
-    profileModal.classList.add('hidden');
+    closeProfileModal();
 }
 
 document.getElementById('btn-save-profile').addEventListener('click', saveProfile);

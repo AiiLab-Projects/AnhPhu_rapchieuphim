@@ -4,8 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Rạp Chiếu Phim 3D IMAX - Multiplayer 500 Chỗ Ngồi</title>
-    <link rel="stylesheet" href="style.css?v=20261207c" />
-    <script src="config.js?v=20261207c"></script>
+    <link rel="stylesheet" href="style.css?v=20261207e" />
+    <script src="config.js?v=20261207e"></script>
+    <script src="look.js?v=20261207e"></script>
     <script type="importmap">
         {
             "imports": {
@@ -228,21 +229,30 @@
 
     <!-- Profile / Avatar Customization Modal -->
     <div id="profile-modal" class="modal-backdrop hidden">
-        <div class="modal-content small glass-panel">
+        <div class="modal-content profile-modal-content glass-panel">
             <div class="modal-header">
                 <div>
                     <h2>Nhân Vật Của Bạn</h2>
-                    <p>Tùy chỉnh tên hiển thị và màu áo nhân vật trong rạp phim</p>
+                    <p>Chọn trang phục, phụ kiện và dụng cụ để thể hiện phong cách</p>
                 </div>
                 <button id="btn-close-profile" class="btn btn-icon">✕</button>
             </div>
-            <div class="field-group">
-                <label for="profile-name-input">Tên hiển thị trên đầu nhân vật</label>
-                <input type="text" id="profile-name-input" class="modal-input" maxlength="20" placeholder="Ví dụ: Hoàng Long, Minh Thư..." />
-            </div>
-            <div class="field-group">
-                <label>Chọn màu áo nhân vật</label>
-                <div class="avatar-color-options" id="color-options-container"></div>
+            <div class="profile-layout">
+                <div class="profile-preview-col">
+                    <div id="avatar-preview-wrap" class="avatar-preview-wrap"></div>
+                    <div class="profile-preview-actions">
+                        <button id="btn-look-random" class="btn btn-secondary" type="button">🎲 Ngẫu nhiên</button>
+                        <button id="btn-look-reset" class="btn btn-secondary" type="button">↺ Mặc định</button>
+                    </div>
+                </div>
+                <div class="profile-options-col">
+                    <div class="field-group">
+                        <label for="profile-name-input">Tên hiển thị trên đầu nhân vật</label>
+                        <input type="text" id="profile-name-input" class="modal-input" maxlength="20" placeholder="Ví dụ: Hoàng Long, Minh Thư..." />
+                    </div>
+                    <div class="look-tabs" id="look-tabs"></div>
+                    <div class="look-pane" id="look-pane"></div>
+                </div>
             </div>
             <button id="btn-save-profile" class="btn btn-primary full-width">Lưu & Tiếp tục</button>
         </div>
@@ -292,7 +302,7 @@
         window.CSS3DObject = CSS3DObject;
 
         const script = document.createElement('script');
-        script.src = 'app.js?v=20261207c';
+        script.src = 'app.js?v=20261207e';
         document.body.appendChild(script);
     </script>
 </body>

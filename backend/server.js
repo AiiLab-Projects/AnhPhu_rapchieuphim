@@ -95,6 +95,21 @@ function getCurrentVideoState() {
     };
 }
 
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+const LOOK_ID_KEYS = ['top', 'pants', 'hat', 'face', 'hand', 'back'];
+const LOOK_COLOR_KEYS = ['skin', 'pantsColor', 'shoes', 'hairColor'];
+
+function sanitizeLook(look) {
+    const clean = {};
+    LOOK_ID_KEYS.forEach(key => {
+        if (typeof look[key] === 'string' && /^[a-z0-9_]{1,16}$/.test(look[key])) clean[key] = look[key];
+    });
+    LOOK_COLOR_KEYS.forEach(key => {
+        if (typeof look[key] === 'string' && HEX_COLOR.test(look[key])) clean[key] = look[key].toLowerCase();
+    });
+    return clean;
+}
+
 const AVATAR_COLORS = [
     '#ef4444', '#f97316', '#f59e0b', '#10b981',
     '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'
@@ -179,12 +194,14 @@ wss.on('connection', ws => {
             switch (data.type) {
                 case 'update_profile': {
                     if (data.name) p.name = String(data.name).trim().substring(0, 24);
-                    if (data.color) p.color = String(data.color);
+                    if (typeof data.color === 'string' && HEX_COLOR.test(data.color)) p.color = data.color;
+                    if (data.look && typeof data.look === 'object') p.look = sanitizeLook(data.look);
                     broadcast({
                         type: 'player_profile_updated',
                         playerId: playerId,
                         name: p.name,
-                        color: p.color
+                        color: p.color,
+                        look: p.look
                     });
                     break;
                 }
