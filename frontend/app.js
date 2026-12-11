@@ -602,13 +602,6 @@ function build500Seats() {
 // 7. AVATAR / CHARACTER BUILDER SYSTEM
 // ==========================================
 function createAvatar(colorHex = '#ef4444', isLocal = false, look = null, parentScene = scene) {
-    if (window.KenneyAvatar && window.KenneyAvatar.isReady()) {
-        return window.KenneyAvatar.create(colorHex, look, parentScene);
-    }
-    return createProceduralAvatar(colorHex, isLocal, look, parentScene);
-}
-
-function createProceduralAvatar(colorHex, isLocal, look, parentScene) {
     const avatarGroup = new THREE.Group();
 
     // Torso (Hoodie / Shirt)
@@ -1887,8 +1880,8 @@ function initPreview() {
     previewWrap.appendChild(previewRenderer.domElement);
 
     previewScene = new THREE.Scene();
-    previewScene.add(new THREE.AmbientLight(0xffffff, 1.6));
-    const key = new THREE.DirectionalLight(0xffffff, 1.6);
+    previewScene.add(new THREE.AmbientLight(0xffffff, 1.2));
+    const key = new THREE.DirectionalLight(0xffffff, 2.4);
     key.position.set(2, 4, 5);
     previewScene.add(key);
     const rim = new THREE.DirectionalLight(0x93c5fd, 1.2);
@@ -1921,7 +1914,6 @@ function initPreview() {
 function previewLoop() {
     previewRaf = requestAnimationFrame(previewLoop);
     if (!previewDragging) previewAvatar.group.rotation.y += 0.008;
-    previewAvatar.animateWalk(false, 0.016);
     previewRenderer.render(previewScene, previewCamera);
 }
 
@@ -1946,7 +1938,6 @@ function getDraftValue(key) {
 
 function setDraftValue(key, value) {
     if (key === 'color') draftColor = value;
-    else if (key === 'outfit') draftLook.headSkin = draftLook.bodySkin = draftLook.legSkin = value;
     else draftLook[key] = value;
     syncPreview();
     renderLookPane();
@@ -1980,35 +1971,18 @@ function renderLookPane() {
         label.textContent = group.label;
         wrap.appendChild(label);
 
-        const isOutfit = group.type === 'outfit';
-        const current = isOutfit ? null : getDraftValue(group.key);
-        if (group.type === 'choice' || isOutfit) {
+        const current = getDraftValue(group.key);
+        if (group.type === 'choice') {
             const grid = document.createElement('div');
-            grid.className = 'look-choices' + (group.options[0].img ? ' with-img' : '');
+            grid.className = 'look-choices';
             group.options.forEach(opt => {
                 const chip = document.createElement('button');
                 chip.type = 'button';
-                const selected = isOutfit
-                    ? draftLook.headSkin === opt.id && draftLook.bodySkin === opt.id && draftLook.legSkin === opt.id
-                    : opt.id === current;
-                chip.className = 'look-chip' + (selected ? ' selected' : '');
-                if (opt.img) {
-                    const img = document.createElement('img');
-                    img.className = 'look-chip-img';
-                    img.src = opt.img;
-                    img.alt = '';
-                    chip.appendChild(img);
-                } else {
-                    const emoji = document.createElement('span');
-                    emoji.className = 'look-chip-emoji';
-                    emoji.textContent = opt.emoji;
-                    chip.appendChild(emoji);
-                }
-                const text = document.createElement('span');
-                text.className = 'look-chip-label';
-                text.textContent = opt.label;
-                chip.appendChild(text);
-                chip.addEventListener('click', () => setDraftValue(isOutfit ? 'outfit' : group.key, opt.id));
+                chip.className = 'look-chip' + (opt.id === current ? ' selected' : '');
+                chip.innerHTML = '<span class="look-chip-emoji"></span><span class="look-chip-label"></span>';
+                chip.firstChild.textContent = opt.emoji;
+                chip.lastChild.textContent = opt.label;
+                chip.addEventListener('click', () => setDraftValue(group.key, opt.id));
                 grid.appendChild(chip);
             });
             wrap.appendChild(grid);
@@ -2031,7 +2005,7 @@ function renderLookPane() {
 document.getElementById('btn-profile').addEventListener('click', () => {
     profileNameInput.value = localPlayerData.name;
     draftColor = localPlayerData.color;
-    draftLook = window.AvatarLook.fillSkins(normalizeLook(localPlayerData.look), draftColor);
+    draftLook = normalizeLook(localPlayerData.look);
     profileModal.classList.remove('hidden');
     renderLookTabs();
     renderLookPane();
@@ -2045,13 +2019,13 @@ document.getElementById('btn-profile').addEventListener('click', () => {
 document.getElementById('btn-look-random').addEventListener('click', () => {
     const r = randomAppearance();
     draftColor = r.color;
-    draftLook = window.AvatarLook.fillSkins(r.look, r.color);
+    draftLook = r.look;
     syncPreview();
     renderLookPane();
 });
 
 document.getElementById('btn-look-reset').addEventListener('click', () => {
-    draftLook = window.AvatarLook.fillSkins(DEFAULT_LOOK, draftColor);
+    draftLook = Object.assign({}, DEFAULT_LOOK);
     syncPreview();
     renderLookPane();
 });
@@ -2483,10 +2457,7 @@ function sampleVideoAmbilight() {
 buildAuditorium();
 build500Seats();
 initUI();
-Promise.race([
-    window.KenneyAvatar.load(),
-    new Promise(resolve => setTimeout(resolve, 8000))
-]).then(() => initWebSocket());
+initWebSocket();
 applyLightMode(1);
 
 window.addEventListener('resize', () => {
